@@ -11,11 +11,15 @@ import {
     Platform, 
     Alert 
 } from 'react-native';
-// Menggunakan SafeAreaView dari library terbaru untuk menghindari deprecation
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthContext } from '../../context/AuthContext'; 
 import { colors, globalStyles } from '../../../assets/css/globalStyles';
 import api from '../../services/api';
+
+// --- CATATAN PENTING ---
+// Gantilah background.avif menjadi background.jpg atau background.webp di folder assets kamu!
+// React Native standar TIDAK mendukung format .avif secara default.
+const BackgroundImg = require('../../../assets/background.jpg'); 
 
 const LoginScreen = ({ navigation }) => {
     const [email, setEmail] = useState('');
@@ -29,8 +33,10 @@ const LoginScreen = ({ navigation }) => {
 
         try {
             const res = await api.post('/auth/login', { email, password });
+            
             if (res.data.token) {
-                login(res.data.token, res.data.user.role);
+                // PERBAIKAN: Menambahkan argumen ke-3 (res.data.user) agar Profil bisa tampil [cite: 2025-06-27]
+                login(res.data.token, res.data.user.role, res.data.user);
             }
         } catch (err) {
             console.log(err);
@@ -47,12 +53,12 @@ const LoginScreen = ({ navigation }) => {
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
                 style={{ flex: 1 }}
             >
-                <ScrollView showsVerticalScrollIndicator={false}>
+                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
                     <View style={styles.illustrationSection}>
                         <Image 
-                            source={{ uri: 'https://img.freepik.com/free-vector/chef-concept-illustration_114360-3103.jpg' }} 
+                            source={BackgroundImg}
                             style={styles.image}
-                            resizeMode="contain"
+                            resizeMode="cover" // Diubah ke cover agar lebih estetis
                         />
                     </View>
 
@@ -85,7 +91,6 @@ const LoginScreen = ({ navigation }) => {
                             <Text style={globalStyles.buttonText}>Masuk Sekarang</Text>
                         </TouchableOpacity>
 
-                        {/* Menghilangkan spasi antar komponen di luar tag Text */}
                         <View style={styles.footerRow}>
                             <Text style={styles.footerTextNormal}>Belum punya akun?</Text>
                             <TouchableOpacity onPress={() => navigation.navigate('Register')}>
@@ -100,9 +105,19 @@ const LoginScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-    illustrationSection: { height: 280, justifyContent: 'center', alignItems: 'center', marginTop: 10 },
-    image: { width: '80%', height: '80%' },
-    formSection: { paddingHorizontal: 30 },
+    illustrationSection: { 
+        width: '100%',
+        height: 250, // Memberikan tinggi tetap
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        backgroundColor: colors.lightGray, // Fallback jika gambar gagal muat
+        overflow: 'hidden'
+    },
+    image: { 
+        width: '100%', 
+        height: '100%' 
+    },
+    formSection: { paddingHorizontal: 30, marginTop: 20 },
     welcomeText: { fontSize: 32, fontWeight: '900', color: colors.textBlack, marginBottom: 25 },
     footerRow: { 
         flexDirection: 'row', 
